@@ -33,7 +33,7 @@
     v: 1,
     profile: 'ultra',
     gameplay: {
-      cols: 24, rows: 24,
+      cols: 20, rows: 30,
       initialSpeed: 6, maxSpeed: 18, speedStep: 0.12, speedMultiplier: 1,
       aiLevel: 3, mode: 'ai', lives: 3,
       maxApples: 4, maxBombs: 2, bombDurationSec: 12,
@@ -61,10 +61,10 @@
       volume: { music: 0.5, apple: 0.7, bomb: 0.7, collision: 0.8, victory: 0.8, defeat: 0.8, follower: 0.7, gift: 0.7, combo: 0.7, share: 0.6, comment: 0.4, end: 0.9 }
     },
     live: {
-      frameColor: '#0b1220', showHud: true,
+      frameColor: '#0b0620', showHud: true,
       video: { source: 'none', fileId: '', cameraId: '', x: 16, y: 300, w: 220, h: 300, opacity: 1, volume: 0, rate: 1, loop: true, fit: 'cover', visible: false },
       texts: [
-        { id: 't1', text: '🐍 COBRINHA DA LIVE', x: 16, y: 14, size: 30, color: '#ffffff', visible: true },
+        { id: 't1', text: '🐍 COBRINHA DA LIVE', x: 16, y: 64, size: 30, color: '#ffffff', visible: true },
         { id: 't2', text: 'Mande presentes para mudar o jogo!', x: 16, y: 1010, size: 22, color: '#a5f3fc', visible: true }
       ]
     },

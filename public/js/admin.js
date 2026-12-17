@@ -175,6 +175,16 @@
   $('#topOpenLive').addEventListener('click', function () { openLive(false); });
   $('#openLiveBtn').addEventListener('click', function () { openLive(false); });
   $('#openLiveEditBtn').addEventListener('click', function () { openLive(true); });
+  $$('[data-goto]').forEach(function (b) { b.addEventListener('click', function () { showSection(b.dataset.goto); }); });
+  var stepOpen = $('#stepOpenLive');
+  if (stepOpen) stepOpen.addEventListener('click', function () { openLive(false); });
+  var copyBtn = $('#copyLiveLink');
+  if (copyBtn) copyBtn.addEventListener('click', function () {
+    var link = location.origin.replace(/\/$/, '') + '/live';
+    function done() { var old = copyBtn.textContent; copyBtn.textContent = 'Link copiado ✔'; setTimeout(function () { copyBtn.textContent = old; }, 1800); }
+    if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(link).then(done).catch(function () { window.prompt('Copie o link da Live:', link); }); }
+    else window.prompt('Copie o link da Live:', link);
+  });
 
   /* ============ stats vindas da Live ============ */
   function setText(id, v) { var el = $('#' + id); if (el && el.textContent !== String(v)) el.textContent = v; }
@@ -563,6 +573,9 @@
     $('#sideConnTxt').textContent = ok ? 'Render: conectado' : 'Render: desconectado';
     $('#connToggle').textContent = ok ? '🔌 Desconectar' : '🔌 Conectar';
     setText('st-conn', txt);
+    var scd = $('#stepConnDot'), sct = $('#stepConnTxt');
+    if (scd) scd.className = 'dot' + (ok ? ' ok' : '');
+    if (sct) sct.textContent = ok ? 'conectado' : 'desconectado';
   }
   function connectWS() {
     disconnectWS(true);

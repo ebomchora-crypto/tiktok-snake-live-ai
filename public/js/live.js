@@ -220,6 +220,7 @@
       var el = document.createElement('div');
       el.className = 'lay';
       el.textContent = t.text;
+      if (t.y < 64) t.y = 64; // nunca atras dos pills do HUD
       el.style.left = (t.x * s) + 'px';
       el.style.top = (t.y * s) + 'px';
       el.style.fontSize = Math.max(8, t.size * s) + 'px';

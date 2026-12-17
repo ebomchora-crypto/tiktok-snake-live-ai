@@ -1,21 +1,22 @@
 /* TikTok Snake Live AI - LIVE MODE (capturado pelo TikTok LIVE Studio) */
 *{box-sizing:border-box}
-html,body{margin:0;padding:0;height:100%;background:#000;overflow:hidden;font-family:'Segoe UI',system-ui,Arial,sans-serif}
-.stage{position:relative;margin:0 auto;height:100vh;width:min(100vw,56.25vh);aspect-ratio:9/16;overflow:hidden;background:#0b1220}
+:root{--bg:#0b0620;--card:#150f33;--card2:#1c1544;--line:rgba(255,255,255,.1);--txt:#f1eeff;--mut:#a79fcf;--cyan:#4fe3ff;--green:#7dffb2;--pink:#ff4fd8;--red:#ff5d73;--yellow:#ffd166}
+html,body{margin:0;padding:0;height:100%;background:#000;overflow:hidden;font-family:'Segoe UI',system-ui,-apple-system,Roboto,'Helvetica Neue',Arial,sans-serif}
+.stage{position:relative;margin:0 auto;height:100vh;width:min(100vw,56.25vh);aspect-ratio:9/16;overflow:hidden;background:#0b0620}
 #board{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);width:94%;height:auto;display:block}
-.hud{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;gap:8px;padding:10px 12px;color:#fff;font-weight:800;text-shadow:0 2px 6px #0009;pointer-events:none;z-index:6}
-.hud .pill{background:#0009;border:2px solid #ffffff55;border-radius:99px;padding:5px 12px;font-size:15px;backdrop-filter:none}
-.hud .pill b{color:#4ade80}
+.hud{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;gap:8px;padding:10px 12px;color:var(--txt);font-weight:800;text-shadow:0 2px 6px #0009;pointer-events:none;z-index:6}
+.hud .pill{background:rgba(21,15,51,.88);border:1px solid rgba(255,255,255,.16);border-radius:99px;padding:6px clamp(8px,2.4vw,13px);font-size:clamp(11px,2.6vw,15px);white-space:nowrap}
+.hud .pill b{color:var(--green)}
 .lay{position:absolute;z-index:5;pointer-events:none;text-shadow:0 2px 8px #000c;font-weight:800;line-height:1.15}
-#videoWrap{position:absolute;z-index:3;border-radius:14px;overflow:hidden;border:3px solid #ffffff88;background:#111}
+#videoWrap{position:absolute;z-index:3;border-radius:14px;overflow:hidden;border:3px solid rgba(255,255,255,.5);background:#111}
 #videoWrap video{width:100%;height:100%;display:block;background:#000}
-body.editing .lay,body.editing #videoWrap{pointer-events:auto;cursor:move;outline:2px dashed #facc15}
+body.editing .lay,body.editing #videoWrap{pointer-events:auto;cursor:move;outline:2px dashed var(--yellow)}
 #alertBox{position:absolute;left:6%;right:6%;z-index:20;display:none;pointer-events:none}
 #alertBox.show{display:block}
 #alertBox.top{top:9%}
 #alertBox.middle{top:42%}
 #alertBox.bottom{bottom:12%}
-.alert-inner{border-radius:18px;border:3px solid #fff;padding:14px 18px;text-align:center;font-weight:900;font-size:clamp(18px,4.6vw,30px);color:#fff;box-shadow:0 10px 0 #0007}
+.alert-inner{border-radius:18px;border:1px solid rgba(255,255,255,.35);padding:14px 18px;text-align:center;font-weight:900;font-size:clamp(18px,4.6vw,30px);color:#fff;box-shadow:0 10px 0 #0007}
 .alert-inner small{display:block;font-size:.62em;font-weight:700;opacity:.92;margin-top:4px}
 .anim-pop{animation:popIn .45s cubic-bezier(.2,1.6,.4,1)}
 .anim-bounce{animation:bounceIn .7s ease}
@@ -25,16 +26,16 @@ body.editing .lay,body.editing #videoWrap{pointer-events:auto;cursor:move;outlin
 @keyframes bounceIn{0%{transform:translateY(-70px) scale(.6);opacity:0}55%{transform:translateY(10px) scale(1.06)}75%{transform:translateY(-4px)}100%{transform:none;opacity:1}}
 @keyframes slideIn{from{transform:translateX(-110%);opacity:0}to{transform:none;opacity:1}}
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
-#endOverlay{position:absolute;inset:0;z-index:40;display:none;align-items:center;justify-content:center;flex-direction:column;background:#000e;color:#fff;text-align:center;padding:24px}
+#endOverlay{position:absolute;inset:0;z-index:40;display:none;align-items:center;justify-content:center;flex-direction:column;background:rgba(11,6,32,.94);color:#fff;text-align:center;padding:24px}
 #endOverlay.show{display:flex}
 #endOverlay .lion{font-size:110px;animation:lionPulse 1s ease infinite alternate}
 @keyframes lionPulse{from{transform:scale(1) rotate(-2deg)}to{transform:scale(1.18) rotate(2deg)}}
 #endOverlay h1{font-size:clamp(30px,8vw,54px);margin:10px 0 6px}
-#endOverlay p{font-size:clamp(16px,4vw,24px);color:#fde68a;margin:4px 0}
+#endOverlay p{font-size:clamp(16px,4vw,24px);color:var(--yellow);margin:4px 0}
 #fxLayer{position:absolute;inset:0;z-index:15;pointer-events:none;overflow:hidden}
 .fx{position:absolute;font-weight:900;color:#fff;text-shadow:0 2px 0 #0009;animation:fxFloat 1.1s ease-out forwards}
 @keyframes fxFloat{from{transform:translateY(0) scale(.7);opacity:1}to{transform:translateY(-90px) scale(1.25);opacity:0}}
-#pausedTag{position:absolute;left:50%;top:8%;transform:translateX(-50%);z-index:18;background:#f59e0b;color:#111;border:3px solid #fff;border-radius:99px;padding:6px 18px;font-weight:900;display:none}
+#pausedTag{position:absolute;left:50%;top:8%;transform:translateX(-50%);z-index:18;background:var(--yellow);color:#120a30;border-radius:99px;padding:6px 18px;font-weight:900;display:none}
 body.paused #pausedTag{display:block}
-#comboTag{position:absolute;right:10px;top:12%;z-index:16;background:#db2777;color:#fff;border:3px solid #fff;border-radius:99px;padding:6px 16px;font-weight:900;font-size:20px;display:none;pointer-events:none}
+#comboTag{position:absolute;right:10px;top:12%;z-index:16;background:linear-gradient(135deg,var(--pink),#8b5cf6);color:#fff;border-radius:99px;padding:6px 16px;font-weight:900;font-size:20px;display:none;pointer-events:none}
 #comboTag.show{display:block}
