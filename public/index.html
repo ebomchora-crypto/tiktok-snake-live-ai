@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TikTok Snake Live AI - Central de Controle</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐍</text></svg>">
+<link rel="stylesheet" href="/css/admin.css">
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="logo">🐍 SNAKE LIVE AI<small>CENTRAL DE CONTROLE</small></div>
+    <nav id="mainNav">
+      <button class="navitem active" data-section="dashboard">📊 <span class="lbl">Dashboard</span></button>
+      <button class="navitem" data-section="jogo">🎮 <span class="lbl">Jogo</span></button>
+      <button class="navitem" data-section="editor">🎨 <span class="lbl">Editor Visual</span></button>
+      <button class="navitem" data-section="presentes">🎁 <span class="lbl">Presentes</span></button>
+      <button class="navitem" data-section="gameplay">⚙️ <span class="lbl">Gameplay</span></button>
+      <button class="navitem" data-section="videos">🎬 <span class="lbl">Vídeos</span></button>
+      <button class="navitem" data-section="audio">🔊 <span class="lbl">Áudio</span></button>
+      <button class="navitem" data-section="alertas">🔔 <span class="lbl">Alertas</span></button>
+      <button class="navitem" data-section="conexoes">🌐 <span class="lbl">Conexões</span></button>
+      <button class="navitem" data-section="live-studio">📺 <span class="lbl">Live Studio</span></button>
+      <button class="navitem" data-section="config">💾 <span class="lbl">Configurações</span></button>
+    </nav>
+    <div class="foot">
+      <div><span class="dot ok" id="sideConnDot"></span><span id="sideConnTxt">Render: local</span></div>
+      <div style="margin-top:5px">Salvar automático ativo ✔</div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div>
+        <h1 id="pageTitle">Dashboard</h1>
+        <div class="sub">Admin independente da tela transmitida · a Live roda em /live</div>
+      </div>
+      <div class="btnrow" style="margin:0">
+        <button class="btn pink" id="topSimBtn">🎁 Simular presente</button>
+        <button class="btn primary" id="topOpenLive">📺 Abrir Live Mode</button>
+      </div>
+    </div>
+
+    <!-- ============ DASHBOARD ============ -->
+    <section class="panel active" id="sec-dashboard">
+      <div class="card">
+        <h2>Status ao vivo</h2>
+        <div class="hint">Estes números vêm da janela <b>/live</b> (motor local). Se a Live estiver fechada, use a prévia da aba <b>Jogo</b> para simular.</div>
+        <div class="grid">
+          <div class="stat"><div class="k">Jogo</div><div class="v" id="st-game" style="font-size:19px">—</div></div>
+          <div class="stat"><div class="k">Pontuação</div><div class="v" id="st-score">0</div></div>
+          <div class="stat"><div class="k">Maçãs comidas</div><div class="v" id="st-apples">0</div></div>
+          <div class="stat"><div class="k">Bombas em campo</div><div class="v" id="st-bombs">0</div></div>
+          <div class="stat"><div class="k">Vidas</div><div class="v" id="st-lives">3</div></div>
+          <div class="stat"><div class="k">Nível</div><div class="v" id="st-level">1</div></div>
+          <div class="stat"><div class="k">Presentes (sessão)</div><div class="v" id="st-gifts">0</div></div>
+          <div class="stat"><div class="k">Moedas contabilizadas</div><div class="v" id="st-coins">0</div></div>
+          <div class="stat"><div class="k">Seguidores (sessão)</div><div class="v" id="st-followers">0</div></div>
+          <div class="stat"><div class="k">Render / WebSocket</div><div class="v" id="st-conn" style="font-size:16px">—</div></div>
+        </div>
+        <div class="btnrow">
+          <button class="btn primary" id="q-start">▶ Iniciar</button>
+          <button class="btn" id="q-pause">⏸ Pausar/Continuar</button>
+          <button class="btn" id="q-restart">↻ Reiniciar</button>
+          <button class="btn" id="q-demo">🤖 Alternar demonstração</button>
+          <button class="btn" id="q-alerts">🔔 Alertas liga/desliga</button>
+          <button class="btn pink" id="q-test-gift">🎁 Testar presente aleatório</button>
+        </div>
+        <label class="f">TikTok LIVE (status manual — a plataforma não expõe isso via API)</label>
+        <div class="rowline">
+          <select id="ttLiveStatus">
+            <option value="unknown">Não verificado</option>
+            <option value="offline">Offline</option>
+            <option value="live">🔴 AO VIVO agora</option>
+          </select>
+          <input type="text" id="ttUser" placeholder="@seuusuario (apenas referência visual)">
+        </div>
+      </div>
+      <div class="card">
+        <h2>Últimos eventos</h2>
+        <div class="hint">Presentes, seguidores, compartilhamentos e comentários recebidos/simulados nesta sessão do Admin.</div>
+        <div class="log" id="dashLog"></div>
+        <div class="btnrow"><button class="btn small" id="dashClearLog">Limpar log</button></div>
+      </div>
+    </section>
+
+    <!-- ============ JOGO ============ -->
+    <section class="panel" id="sec-jogo">
+      <div class="card">
+        <h2>🎮 Jogo — prévia local de teste</h2>
+        <div class="hint">Motor Canvas 2D com IA local (BFS/A*). Esta prévia roda <b>no Admin</b> só para teste; a tela transmitida roda na janela <b>/live</b>, independente. No modo manual use <span class="kbd">↑</span><span class="kbd">↓</span><span class="kbd">←</span><span class="kbd">→</span> ou <span class="kbd">WASD</span> com a prévia em foco.</div>
+        <div class="grid2">
+          <div>
+            <canvas class="preview" id="previewCanvas" width="480" height="480" tabindex="0"></canvas>
+            <div class="btnrow">
+              <button class="btn primary" id="pv-start">▶ Iniciar</button>
+              <button class="btn" id="pv-pause">⏸ Pausar</button>
+              <button class="btn" id="pv-restart">↻ Reiniciar</button>
+              <span class="val" id="pvHud">—</span>
+            </div>
+          </div>
+          <div>
+            <h3>Simulação de eventos (sem TikTok)</h3>
+            <label class="f">Usuário simulado</label>
+            <input type="text" id="simUser" value="espectador1">
+            <label class="f" style="margin-top:10px">Quantidade / combo</label>
+            <input type="number" id="simCount" value="1" min="1" max="999">
+            <div class="btnrow">
+              <button class="btn small" data-sim="follow">➕ Novo seguidor</button>
+              <button class="btn small" data-sim="share">↗ Compartilhar</button>
+              <button class="btn small" data-sim="comment">💬 Comentário</button>
+            </div>
+            <h3>Enviar presentes (clique = aplica na Live via BroadcastChannel/Render)</h3>
+            <div id="simGiftGrid" class="btnrow" style="margin-top:0"></div>
+            <div class="hint">Se houver servidor Render configurado em <b>Conexões</b>, o evento também é enviado para ele e retransmitido via WebSocket.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ EDITOR VISUAL ============ -->
+    <section class="panel" id="sec-editor">
+      <div class="card">
+        <h2>🎨 Editor Visual</h2>
+        <div class="hint">As alterações salvam automaticamente e aparecem na Live sem recarregar. No perfil <b>ULTRA LEVE</b>, brilho/gradientes/imagem de fundo são ignorados para economizar CPU.</div>
+        <h3>Temas predefinidos</h3>
+        <div class="theme-grid" id="themeGrid"></div>
+        <h3>Tema próprio</h3>
+        <div class="rowline">
+          <input type="text" id="customThemeName" placeholder="Nome do meu tema">
+          <button class="btn" id="saveCustomTheme">💾 Salvar tema atual</button>
+          <button class="btn danger" id="deleteCustomTheme">Excluir tema próprio</button>
+        </div>
+        <div id="customThemeList" class="hint"></div>
+      </div>
+      <div class="card">
+        <h2>Tabuleiro e cobra</h2>
+        <div class="grid">
+          <div><label class="f">Fundo do tabuleiro</label><input type="color" data-cfg="visual.boardBg"></div>
+          <div><label class="f">Borda</label><input type="color" data-cfg="visual.boardBorder"></div>
+          <div><label class="f">Cor da grade</label><input type="color" data-cfg="visual.gridColor"></div>
+          <div><label class="f">Grade visível</label><input type="checkbox" data-cfg="visual.grid" data-type="checkbox"></div>
+          <div><label class="f">Cor da cabeça</label><input type="color" data-cfg="visual.snakeHead"></div>
+          <div><label class="f">Cor do corpo</label><input type="color" data-cfg="visual.snakeBody"></div>
+          <div><label class="f">Padrão do corpo</label>
+            <select data-cfg="visual.snakePattern"><option value="solid">Sólido</option><option value="gradient">Gradiente</option><option value="stripes">Listras</option></select></div>
+          <div><label class="f">Cor dos olhos</label><input type="color" data-cfg="visual.snakeEye"></div>
+          <div><label class="f">Mostrar olhos</label><input type="checkbox" data-cfg="visual.eyes" data-type="checkbox"></div>
+          <div><label class="f">Brilho (neon)</label><input type="checkbox" data-cfg="visual.glow" data-type="checkbox"></div>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Maçãs, bombas e fundo</h2>
+        <div class="grid">
+          <div><label class="f">Maçã (emoji ou vazio = círculo)</label><input type="text" data-cfg="visual.appleEmoji"></div>
+          <div><label class="f">Cor da maçã</label><input type="color" data-cfg="visual.appleColor"></div>
+          <div><label class="f">Bomba (emoji ou vazio = círculo)</label><input type="text" data-cfg="visual.bombEmoji"></div>
+          <div><label class="f">Cor da bomba</label><input type="color" data-cfg="visual.bombColor"></div>
+        </div>
+        <h3>Imagem de fundo do tabuleiro (fica no IndexedDB)</h3>
+        <div class="btnrow">
+          <input type="file" id="bgUpload" accept="image/*" style="flex:1">
+          <button class="btn danger" id="bgRemove">Remover fundo</button>
+        </div>
+        <div class="hint" id="bgInfo">Nenhuma imagem (somente perfil não-Ultra exibe).</div>
+      </div>
+    </section>
+
+    <!-- ============ PRESENTES ============ -->
+    <section class="panel" id="sec-presentes">
+      <div class="card">
+        <h2>🎁 Editor de presentes</h2>
+        <div class="hint">Identifique pelo <b>ID real do TikTok</b> (campo abaixo) quando usar a ponte — o nome serve apenas para a simulação. Combos multiplicam maçãs/bombas. O presente <b>Leão</b> encerra a composição local (animação + som + mensagem); encerrar a live no TikTok depende do LIVE Studio.</div>
+        <div style="overflow:auto">
+        <table>
+          <thead><tr><th>Ativo</th><th>Presente</th><th>ID real TikTok</th><th>Moedas</th><th>Maçãs</th><th>Bombas</th><th>Raro</th><th>Encerrar</th><th></th></tr></thead>
+          <tbody id="giftsBody"></tbody>
+        </table>
+        </div>
+        <h3>Novo presente</h3>
+        <div class="grid">
+          <div><label class="f">Nome</label><input type="text" id="ng-name" placeholder="Ex.: Galáxia"></div>
+          <div><label class="f">ID real TikTok</label><input type="text" id="ng-tid" placeholder="capturado da ponte"></div>
+          <div><label class="f">Moedas</label><input type="number" id="ng-coins" value="1" min="0"></div>
+          <div><label class="f">Maçãs</label><input type="number" id="ng-apples" value="1" min="0"></div>
+          <div><label class="f">Bombas</label><input type="number" id="ng-bombs" value="0" min="0"></div>
+          <div><label class="f">Encerrar live</label><input type="checkbox" id="ng-end"></div>
+        </div>
+        <div class="btnrow"><button class="btn primary" id="addGiftBtn">➕ Cadastrar presente</button>
+        <button class="btn" id="resetGiftsBtn">Restaurar tabela padrão</button></div>
+      </div>
+    </section>
+
+    <!-- ============ GAMEPLAY ============ -->
+    <section class="panel" id="sec-gameplay">
+      <div class="card">
+        <h2>⚙️ Gameplay</h2>
+        <div class="hint">Tudo pode ser alterado <b>durante a live</b> — a Live recebe na hora. Redimensionar o tabuleiro (colunas/linhas) reinicia a rodada atual.</div>
+        <div class="grid">
+          <div><label class="f">Modo</label><select data-cfg="gameplay.mode"><option value="ai">Automático (IA)</option><option value="demo">Demonstração</option><option value="manual">Manual (setas/WASD)</option></select></div>
+          <div><label class="f">Inteligência da cobra</label>
+            <select data-cfg="gameplay.aiLevel">
+              <option value="1">1 · Fácil</option><option value="2">2 · Normal</option><option value="3">3 · Inteligente</option>
+              <option value="4">4 · Avançado</option><option value="5">5 · Insano</option>
+            </select></div>
+          <div><label class="f">Pausado</label><input type="checkbox" data-cfg="gameplay.paused" data-type="checkbox"></div>
+          <div><label class="f">Vidas</label><input type="number" data-cfg="gameplay.lives" data-type="number" min="1" max="99"></div>
+          <div><label class="f">Colunas</label><input type="number" data-cfg="gameplay.cols" data-type="number" min="8" max="60"></div>
+          <div><label class="f">Linhas</label><input type="number" data-cfg="gameplay.rows" data-type="number" min="8" max="60"></div>
+          <div><label class="f">Duração da partida (seg, 0 = infinita)</label><input type="number" data-cfg="gameplay.matchDurationSec" data-type="number" min="0"></div>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Velocidade e itens</h2>
+        <div class="grid">
+          <div><label class="f">Velocidade inicial (células/seg): <span class="val" data-out="gameplay.initialSpeed"></span></label><input type="range" min="2" max="20" step="1" data-cfg="gameplay.initialSpeed" data-type="number"></div>
+          <div><label class="f">Velocidade máxima: <span class="val" data-out="gameplay.maxSpeed"></span></label><input type="range" min="4" max="40" step="1" data-cfg="gameplay.maxSpeed" data-type="number"></div>
+          <div><label class="f">Aceleração por maçã: <span class="val" data-out="gameplay.speedStep"></span></label><input type="range" min="0" max="1" step="0.02" data-cfg="gameplay.speedStep" data-type="number"></div>
+          <div><label class="f">Multiplicador: <span class="val" data-out="gameplay.speedMultiplier"></span>x</label><input type="range" min="0.5" max="3" step="0.1" data-cfg="gameplay.speedMultiplier" data-type="number"></div>
+          <div><label class="f">Maçãs base em campo</label><input type="number" data-cfg="gameplay.maxApples" data-type="number" min="1" max="60"></div>
+          <div><label class="f">Bombas base em campo</label><input type="number" data-cfg="gameplay.maxBombs" data-type="number" min="0" max="60"></div>
+          <div><label class="f">Duração da bomba (seg)</label><input type="number" data-cfg="gameplay.bombDurationSec" data-type="number" min="3" max="120"></div>
+        </div>
+        <div class="hint">Presentes podem ultrapassar temporariamente os limites “base” (ex.: Galáxia = 100 maçãs) até o tabuleiro encher de forma segura.</div>
+      </div>
+    </section>
+
+    <!-- ============ VÍDEOS ============ -->
+    <section class="panel" id="sec-videos">
+      <div class="card">
+        <h2>🎬 Vídeos e câmera (camada sobre o jogo)</h2>
+        <div class="hint">Envie MP4/WebM curtos (loops simulando uma pessoa jogando). Os arquivos ficam no <b>IndexedDB deste navegador</b> — não vão para o Render. Posição/tamanho/opacidade valem ao vivo; para arrastar com o mouse, abra a Live em modo edição (aba Live Studio).</div>
+        <label class="f">Enviar vídeo(s)</label>
+        <input type="file" id="videoUpload" accept="video/mp4,video/webm" multiple>
+        <div id="videoList" style="margin-top:10px"></div>
+      </div>
+      <div class="card">
+        <h2>Camada de vídeo na Live</h2>
+        <div class="grid">
+          <div><label class="f">Fonte</label><select data-cfg="live.video.source"><option value="none">Nenhuma</option><option value="file">Vídeo enviado</option><option value="camera">Câmera</option></select></div>
+          <div><label class="f">Vídeo selecionado</label><select id="videoSelect"></select></div>
+          <div><label class="f">Câmera</label><select id="cameraSelect"></select></div>
+          <div><label class="f">Visível na Live</label><input type="checkbox" data-cfg="live.video.visible" data-type="checkbox"></div>
+          <div><label class="f">Posição X (0–720): <span class="val" data-out="live.video.x"></span></label><input type="range" min="0" max="720" step="2" data-cfg="live.video.x" data-type="number"></div>
+          <div><label class="f">Posição Y (0–1280): <span class="val" data-out="live.video.y"></span></label><input type="range" min="0" max="1280" step="2" data-cfg="live.video.y" data-type="number"></div>
+          <div><label class="f">Largura: <span class="val" data-out="live.video.w"></span></label><input type="range" min="60" max="720" step="4" data-cfg="live.video.w" data-type="number"></div>
+          <div><label class="f">Altura: <span class="val" data-out="live.video.h"></span></label><input type="range" min="60" max="1280" step="4" data-cfg="live.video.h" data-type="number"></div>
+          <div><label class="f">Opacidade: <span class="val" data-out="live.video.opacity"></span></label><input type="range" min="0.1" max="1" step="0.05" data-cfg="live.video.opacity" data-type="number"></div>
+          <div><label class="f">Volume: <span class="val" data-out="live.video.volume"></span></label><input type="range" min="0" max="1" step="0.05" data-cfg="live.video.volume" data-type="number"></div>
+          <div><label class="f">Velocidade: <span class="val" data-out="live.video.rate"></span>x</label><input type="range" min="0.25" max="2.5" step="0.25" data-cfg="live.video.rate" data-type="number"></div>
+          <div><label class="f">Loop</label><input type="checkbox" data-cfg="live.video.loop" data-type="checkbox"></div>
+          <div><label class="f">Enquadramento</label><select data-cfg="live.video.fit"><option value="cover">cover (corta)</option><option value="contain">contain (inteiro)</option></select></div>
+        </div>
+        <div class="btnrow">
+          <button class="btn" id="refreshCameras">🔄 Listar câmeras</button>
+          <button class="btn" id="testCamera">📷 Testar câmera aqui</button>
+        </div>
+        <video id="camPreview" autoplay muted playsinline style="width:260px;border-radius:12px;border:2px solid var(--line);display:none"></video>
+        <div class="hint">Recorte fino de vídeo (crop) não é aplicado para economizar CPU no J1 Mini — use enquadramento + posição/tamanho.</div>
+      </div>
+      <div class="card">
+        <h2>Textos sobre a Live</h2>
+        <div id="liveTexts"></div>
+        <div class="btnrow"><button class="btn" id="addTextBtn">➕ Adicionar texto</button></div>
+        <div class="grid">
+          <div><label class="f">Cor de fundo da moldura 9:16</label><input type="color" data-cfg="live.frameColor"></div>
+          <div><label class="f">Mostrar HUD (placar)</label><input type="checkbox" data-cfg="live.showHud" data-type="checkbox"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ ÁUDIO ============ -->
+    <section class="panel" id="sec-audio">
+      <div class="card">
+        <h2>🔊 Central de áudio</h2>
+        <div class="hint">Envie MP3/WAV/OGG por categoria (IndexedDB). Sem arquivo, um som sintetizado leve é usado automaticamente. A reprodução na Live depende de interação prévia com o navegador (política de autoplay) — clique uma vez na janela da Live ao abrir.</div>
+        <div class="grid">
+          <div><label class="f">Volume geral: <span class="val" data-out="audio.master"></span></label><input type="range" min="0" max="1" step="0.05" data-cfg="audio.master" data-type="number"></div>
+          <div><label class="f">Silenciar tudo</label><input type="checkbox" id="muteAll"></div>
+          <div><label class="f">Música de fundo (arquivo)</label><input type="file" id="musicUpload" accept="audio/*"></div>
+          <div><label class="f">Volume da música: <span class="val" data-out="audio.volume.music"></span></label><input type="range" min="0" max="1" step="0.05" data-cfg="audio.volume.music" data-type="number"></div>
+        </div>
+        <div id="audioTable" style="margin-top:14px"></div>
+        <div class="btnrow"><button class="btn danger" id="clearSoundsBtn">Remover todos os sons enviados</button></div>
+      </div>
+    </section>
+
+    <!-- ============ ALERTAS ============ -->
+    <section class="panel" id="sec-alertas">
+      <div class="card">
+        <h2>🔔 Alertas e efeitos</h2>
+        <div class="hint">Placeholders: <span class="kbd">{user}</span> <span class="kbd">{gift}</span> <span class="kbd">{count}</span> <span class="kbd">{text}</span>. Presente raro = marcado como “raro” ou valor em moedas ≥ limite do alerta de presente raro. Animações em estilo cartoon (pop/bounce/slide/fade).</div>
+        <div id="alertsEditor"></div>
+      </div>
+    </section>
+
+    <!-- ============ CONEXÕES ============ -->
+    <section class="panel" id="sec-conexoes">
+      <div class="notice">ℹ️ <b>Limitação real:</b> o TikTok não publica uma API oficial de presentes em lives para contas comuns. Conexão “ao vivo” entra por uma <b>ponte externa</b> (ex.: <span class="kbd">tiktok-live-connector</span>, arquivo <span class="kbd">tiktok-bridge.example.js</span>) que posta eventos no backend (<span class="kbd">POST /api/events</span>), ou por webhook compatível. A simulação local funciona sem nada disso.</div>
+      <div class="card">
+        <h2>🌐 Servidor Render (Backend)</h2>
+        <div class="grid2">
+          <div><label class="f">URL do servidor</label><input type="url" id="connUrl" data-cfg="connection.serverUrl" placeholder="https://tiktok-snake-live-ai.onrender.com (vazio = mesmo host)"></div>
+          <div><label class="f">Chave do cliente (a mesma EVENT_API_KEY do Render)</label><input type="password" id="connKey" data-cfg="connection.clientKey" placeholder="nunca versione esta chave"></div>
+        </div>
+        <div class="rowline" style="margin-top:8px">
+          <label><input type="checkbox" data-cfg="connection.autoConnect" data-type="checkbox"> Conectar automaticamente ao abrir</label>
+          <span><span class="dot" id="connDot"></span><b id="connStatusTxt">desconectado</b></span>
+        </div>
+        <div class="btnrow">
+          <button class="btn primary" id="connToggle">🔌 Conectar</button>
+          <button class="btn" id="connTest">🧪 Testar conexão (health)</button>
+          <button class="btn pink" id="connSimGift">🎁 Enviar presente simulado ao servidor</button>
+        </div>
+        <div class="hint">A chave secreta (<span class="kbd">EVENT_API_KEY</span>) vive <b>só</b> nas variáveis do Render. No navegador fica apenas a chave de cliente digitada acima (localStorage deste PC). WebSocket: <span class="kbd">wss://SEU-SERVIDOR/ws?key=...</span> · Health: <span class="kbd">/health</span></div>
+      </div>
+      <div class="card">
+        <h2>Eventos recebidos do servidor</h2>
+        <div class="log" id="connLog"></div>
+        <div class="btnrow"><button class="btn small" id="connClearLog">Limpar</button></div>
+      </div>
+    </section>
+
+    <!-- ============ LIVE STUDIO ============ -->
+    <section class="panel" id="sec-live-studio">
+      <div class="card">
+        <h2>📺 Live Studio — tela para o TikTok LIVE Studio</h2>
+        <div class="hint">A transmissão é feita <b>exclusivamente pelo TikTok LIVE Studio</b> (sem OBS/Camera Virtual). A página <span class="kbd">/live</span> é 9:16 (720×1280 / 1080×1920 conforme a janela), só com jogo/vídeo/textos/alertas — nada do Admin aparece.</div>
+        <div class="btnrow">
+          <button class="btn primary" id="openLiveBtn">📺 ABRIR LIVE MODE</button>
+          <button class="btn" id="openLiveEditBtn">✥ Abrir Live em modo edição (arrastar)</button>
+        </div>
+        <div class="grid">
+          <div><label class="f">Perfil de desempenho (FPS)</label>
+            <select data-cfg="profile">
+              <option value="ultra">ULTRA LEVE — 20 FPS</option>
+              <option value="balanced">EQUILIBRADO — 30 FPS</option>
+              <option value="visual">VISUAL — até 60 FPS</option>
+            </select></div>
+          <div class="stat"><div class="k">Formato da Live</div><div class="v" style="font-size:18px">9:16 vertical</div><div class="hint" style="margin:4px 0 0">720×1280 ou 1080×1920 · FPS do perfil</div></div>
+          <div class="stat"><div class="k">Janela da Live</div><div class="v" id="liveWinStat" style="font-size:18px">—</div></div>
+        </div>
+        <h3>Como capturar no TikTok LIVE Studio</h3>
+        <ol style="line-height:1.7;color:var(--mut);margin:6px 0">
+          <li>Clique em <b>ABRIR LIVE MODE</b> (abre <span class="kbd">/live</span> em janela separada).</li>
+          <li>No LIVE Studio, adicione uma fonte de <b>captura de janela</b> e selecione a janela da Live.</li>
+          <li>Redimensione a janela para vertical 9:16 (a composição se ajusta sozinha).</li>
+          <li>Clique uma vez na janela da Live para liberar áudio do navegador.</li>
+          <li>Deixe esta central aberta: toda mudança aqui reflete lá ao vivo, sem recarregar.</li>
+        </ol>
+        <h3>Prévia (mesma página /live)</h3>
+        <div class="hint">A prévia carrega só quando esta aba é aberta, para não pesar o PC.</div>
+        <iframe class="liveframe" id="livePreview" title="Prévia da Live Mode"></iframe>
+      </div>
+    </section>
+
+    <!-- ============ CONFIGURAÇÕES ============ -->
+    <section class="panel" id="sec-config">
+      <div class="card">
+        <h2>💾 Configurações e persistência</h2>
+        <div class="hint">Configurações simples: <span class="kbd">localStorage</span> · Áudio/vídeo/imagens/temas: <span class="kbd">IndexedDB</span>. Admin e Live compartilham via BroadcastChannel/storage na mesma origem.</div>
+        <div class="btnrow">
+          <button class="btn" id="exportBtn">⬇ Exportar configurações (JSON)</button>
+          <button class="btn danger" id="resetBtn">↺ Restaurar padrões</button>
+        </div>
+        <label class="f">Exportado / cole para importar</label>
+        <textarea id="configBox" rows="7" spellcheck="false" placeholder="O JSON exportado aparece aqui..."></textarea>
+        <div class="btnrow"><button class="btn primary" id="importBtn">⬆ Importar da caixa acima</button></div>
+        <h3>Perfil de desempenho</h3>
+        <div class="grid">
+          <div class="stat"><div class="k">ULTRA LEVE</div><div style="color:var(--mut);font-size:13px;margin:5px 0">20 FPS · sem partículas/sombras/gradientes/texturas</div><button class="btn small" data-profile-set="ultra">Usar</button></div>
+          <div class="stat"><div class="k">EQUILIBRADO</div><div style="color:var(--mut);font-size:13px;margin:5px 0">30 FPS · efeitos moderados</div><button class="btn small" data-profile-set="balanced">Usar</button></div>
+          <div class="stat"><div class="k">VISUAL</div><div style="color:var(--mut);font-size:13px;margin:5px 0">60 FPS · efeitos completos</div><button class="btn small" data-profile-set="visual">Usar</button></div>
+        </div>
+        <div class="hint" id="storageInfo" style="margin-top:10px"></div>
+      </div>
+    </section>
+  </main>
+</div>
+<script src="/js/config.js"></script>
+<script src="/js/snake.js"></script>
+<script src="/js/admin.js"></script>
+</body>
+</html>

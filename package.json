@@ -1,0 +1,16 @@
+{
+  "name": "tiktok-snake-live-ai",
+  "version": "1.0.0",
+  "description": "Central de controle para lives interativas TikTok com jogo Snake (Admin + Live Mode + Backend Render)",
+  "main": "server.js",
+  "private": true,
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  }
+}

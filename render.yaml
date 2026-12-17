@@ -1,0 +1,17 @@
+# TikTok Snake Live AI - Render Web Service (plano free)
+# Docs: https://render.com/docs/render-yaml-reference
+services:
+  - type: web
+    name: tiktok-snake-live-ai
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      # Chave secreta: defina o valor SOMENTE no painel do Render (Sync: false).
+      # Nunca coloque o valor real neste arquivo nem no frontend versionado.
+      - key: EVENT_API_KEY
+        sync: false

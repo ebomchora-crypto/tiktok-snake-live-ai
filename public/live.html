@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Snake Live AI - LIVE MODE</title>
+<link rel="stylesheet" href="/css/live.css">
+</head>
+<body>
+<div class="stage" id="stage">
+  <div class="hud" id="hud">
+    <span class="pill">🏆 <b id="hudScore">0</b></span>
+    <span class="pill">🍎 <b id="hudApples">0</b></span>
+    <span class="pill">❤️ <b id="hudLives">3</b></span>
+    <span class="pill">Nível <b id="hudLevel">1</b></span>
+  </div>
+  <div id="pausedTag">⏸ PAUSADO</div>
+  <div id="comboTag">COMBO x2</div>
+
+  <div id="videoWrap" style="display:none"><video id="liveVideo" autoplay muted playsinline loop></video></div>
+  <div id="textsLayer"></div>
+
+  <canvas id="board" width="720" height="860"></canvas>
+  <div id="fxLayer"></div>
+
+  <div id="alertBox" class="top"><div class="alert-inner anim-pop" id="alertInner">alerta<small id="alertSub"></small></div></div>
+
+  <div id="endOverlay">
+    <div class="lion">🦁</div>
+    <h1>LEÃO! LIVE ENCERRADA</h1>
+    <p id="endThanks">Obrigado a todos que participaram!</p>
+    <p style="font-size:16px;color:#cbd5e1">A cobrinha descansou. Até a próxima live! 🐍💚</p>
+  </div>
+</div>
+<script src="/js/config.js"></script>
+<script src="/js/snake.js"></script>
+<script src="/js/live.js"></script>
+</body>
+</html>
